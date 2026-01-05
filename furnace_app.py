@@ -14,7 +14,7 @@ st.sidebar.header("Input Parameters")
 
 # Material properties
 st.sidebar.subheader("Material & Process")
-metal_mass = st.sidebar.number_input("Metal mass to make (kg)", value=0.1, min_value=0.001, step=0.01, format="%.3f")
+metal_mass = st.sidebar.slider("Metal mass (kg)", min_value=0.1, max_value=10000.0, value=100.0, step=0.1, key="metal_mass_slider")
 ore_density = 4.75  # kg/L
 fes_ratio = 1.57
 ore_required = metal_mass * 2.148
@@ -23,12 +23,12 @@ fes_required = metal_mass * fes_ratio
 # Temperature inputs
 st.sidebar.subheader("Temperature Settings")
 min_reaction_temp = 1773.0  # K
-actual_reaction_temp = st.sidebar.number_input("Actual reaction temperature (K)", value=1973, min_value=1773, step=10)
-surrounding_temp = st.sidebar.number_input("Surrounding temperature (K)", value=473, min_value=273, step=10)
+actual_reaction_temp = st.sidebar.slider("Actual reaction temperature (K)", min_value=1773, max_value=3000, value=1973, step=10, key="reaction_temp_slider")
+surrounding_temp = st.sidebar.slider("Surrounding temperature (K)", min_value=273, max_value=1000, value=473, step=10, key="surr_temp_slider")
 
 # Time parameters
 st.sidebar.subheader("Process Timing")
-batch_time = st.sidebar.number_input("Batch time (hours)", value=4.0, min_value=0.1, step=0.5)
+batch_time = st.sidebar.slider("Batch time (hours)", min_value=0.1, max_value=48.0, value=4.0, step=0.1, key="batch_time_slider")
 batch_time_sec = batch_time * 3600
 
 # Geometry controls
