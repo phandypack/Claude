@@ -1,4 +1,4 @@
-# Interactive Furnace Heat Transfer
+# Furnace Heat Transfer Explainer
 
 An interactive educational article exploring furnaces and heat transfer, inspired by [Bartosz Ciechanowski's](https://ciechanow.ski/) interactive explanations.
 
