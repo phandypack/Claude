@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Understanding Furnaces and Heat Transfer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 19px;
+            line-height: 1.7;
+            color: #2c3e50;
+            background: #fafafa;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        h1 {
+            font-size: 2.8em;
+            font-weight: 600;
+            margin: 80px 0 40px 0;
+            line-height: 1.2;
+            color: #1a1a1a;
+        }
+
+        h2 {
+            font-size: 1.9em;
+            font-weight: 600;
+            margin: 80px 0 30px 0;
+            color: #1a1a1a;
+        }
+
+        h3 {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 40px 0 20px 0;
+            color: #2c3e50;
+        }
+
+        p {
+            margin: 25px 0;
+        }
+
+        .interactive-container {
+            background: white;
+            border-radius: 8px;
+            padding: 40px;
+            margin: 50px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .slider-container {
+            margin: 30px 0;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .slider-value {
+            font-weight: 600;
+            color: #2c3e50;
+            font-family: 'Courier New', monospace;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #2980b9;
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s ease;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            background: #2980b9;
+            transform: scale(1.2);
+        }
+
+        svg {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+        }
+
+        .heat-flow {
+            animation: flow 2s ease-in-out infinite;
+        }
+
+        @keyframes flow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .formula {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            margin: 30px 0;
+            border-left: 4px solid #3498db;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .comparison-item {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-item h4 {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .comparison-item .value {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .efficiency-bar {
+            height: 30px;
+            background: #ecf0f1;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        .efficiency-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, #f39c12, #27ae60);
+            transition: width 0.6s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85em;
+        }
+
+        .method-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .method-btn {
+            padding: 12px 24px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .method-btn:hover {
+            border-color: #3498db;
+            background: #ecf5ff;
+        }
+
+        .method-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            border-bottom: 1px dotted #666;
+            cursor: help;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                font-size: 17px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .interactive-container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Understanding Furnaces and Heat Transfer</h1>
+
+        <p>Industrial furnaces are remarkable machines that transform raw materials through the application of intense heat. At their core, they are systems designed to <span class="highlight">convert energy into useful heat</span> while minimizing losses to the environment.</p>
+
+        <p>But what exactly happens inside a furnace? And why do different heating methods produce such different results?</p>
+
+        <h2>The Fundamentals of Heat Transfer</h2>
+
+        <p>Heat always flows from hot to cold. This simple principle governs everything that happens in a furnace. There are three ways heat can travel:</p>
+
+        <div class="interactive-container">
+            <svg width="600" height="300" viewBox="0 0 600 300" id="heatTransferSvg">
+                <!-- Conduction -->
+                <g id="conduction">
+                    <rect x="20" y="20" width="40" height="80" fill="#e74c3c" rx="4"/>
+                    <rect x="65" y="20" width="40" height="80" fill="#f39c12" rx="4"/>
+                    <rect x="110" y="20" width="40" height="80" fill="#f1c40f" rx="4"/>
+                    <rect x="155" y="20" width="40" height="80" fill="#2ecc71" rx="4"/>
+                    <text x="100" y="130" text-anchor="middle" font-size="14" font-weight="600">Conduction</text>
+                    <text x="100" y="150" text-anchor="middle" font-size="12" fill="#666">Through materials</text>
+                </g>
+
+                <!-- Radiation -->
+                <g id="radiation">
+                    <circle cx="310" cy="40" r="25" fill="#e74c3c"/>
+                    <path d="M 310 40 L 370 20" stroke="#ff6b6b" stroke-width="2" class="heat-flow"/>
+                    <path d="M 310 40 L 380 40" stroke="#ff6b6b" stroke-width="2" class="heat-flow"/>
+                    <path d="M 310 40 L 370 60" stroke="#ff6b6b" stroke-width="2" class="heat-flow"/>
+                    <path d="M 310 40 L 350 80" stroke="#ff6b6b" stroke-width="2" class="heat-flow"/>
+                    <circle cx="370" cy="20" r="4" fill="#ff6b6b" class="heat-flow"/>
+                    <circle cx="380" cy="40" r="4" fill="#ff6b6b" class="heat-flow"/>
+                    <circle cx="370" cy="60" r="4" fill="#ff6b6b" class="heat-flow"/>
+                    <circle cx="350" cy="80" r="4" fill="#ff6b6b" class="heat-flow"/>
+                    <text x="310" y="130" text-anchor="middle" font-size="14" font-weight="600">Radiation</text>
+                    <text x="310" y="150" text-anchor="middle" font-size="12" fill="#666">Through space</text>
+                </g>
+
+                <!-- Convection -->
+                <g id="convection">
+                    <rect x="480" y="50" width="80" height="20" fill="#3498db" rx="4"/>
+                    <path d="M 490 40 Q 470 20, 490 10" stroke="#74b9ff" stroke-width="2" fill="none" class="heat-flow"/>
+                    <path d="M 510 40 Q 490 20, 510 10" stroke="#74b9ff" stroke-width="2" fill="none" class="heat-flow"/>
+                    <path d="M 530 40 Q 510 20, 530 10" stroke="#74b9ff" stroke-width="2" fill="none" class="heat-flow"/>
+                    <path d="M 550 40 Q 530 20, 550 10" stroke="#74b9ff" stroke-width="2" fill="none" class="heat-flow"/>
+                    <text x="520" y="130" text-anchor="middle" font-size="14" font-weight="600">Convection</text>
+                    <text x="520" y="150" text-anchor="middle" font-size="12" fill="#666">Through fluids</text>
+                </g>
+            </svg>
+        </div>
+
+        <p>In furnaces, all three mechanisms are at play simultaneously, but their relative importance varies dramatically depending on the design and operating conditions.</p>
+
+        <h2>Conduction: Heat Through Matter</h2>
+
+        <p>Conduction is heat transfer through direct contact. In a furnace, this is how heat flows through the walls, from the hot interior to the cooler exterior.</p>
+
+        <div class="interactive-container">
+            <h3>Thermal Resistance</h3>
+            <p style="font-size: 0.95em; color: #555;">The rate of heat flow through a material depends on its thermal conductivity (k). Adjust the sliders to see how different materials affect heat loss:</p>
+
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Material Thermal Conductivity (k)</span>
+                    <span class="slider-value"><span id="kValue">1.0</span> W/m·K</span>
+                </div>
+                <input type="range" id="kSlider" min="0.1" max="10" step="0.1" value="1.0">
+            </div>
+
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Wall Thickness</span>
+                    <span class="slider-value"><span id="thicknessValue">0.5</span> m</span>
+                </div>
+                <input type="range" id="thicknessSlider" min="0.1" max="2.0" step="0.1" value="0.5">
+            </div>
+
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Temperature Difference</span>
+                    <span class="slider-value"><span id="tempDiffValue">1500</span> K</span>
+                </div>
+                <input type="range" id="tempDiffSlider" min="500" max="3000" step="100" value="1500">
+            </div>
+
+            <svg width="600" height="300" viewBox="0 0 600 300" id="conductionSvg">
+                <!-- Hot side -->
+                <rect x="50" y="50" width="80" height="200" fill="#e74c3c" opacity="0.8"/>
+                <text x="90" y="270" text-anchor="middle" font-size="14" fill="#c0392b" font-weight="600">Hot Side</text>
+
+                <!-- Wall -->
+                <rect x="130" y="50" id="wallRect" width="200" height="200" fill="#95a5a6"/>
+                <text x="230" y="270" text-anchor="middle" font-size="14" fill="#555" font-weight="600">Wall</text>
+
+                <!-- Cold side -->
+                <rect x="330" y="50" width="80" height="200" fill="#3498db" opacity="0.6"/>
+                <text x="370" y="270" text-anchor="middle" font-size="14" fill="#2980b9" font-weight="600">Cold Side</text>
+
+                <!-- Heat flow arrows -->
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#f39c12"/>
+                    </marker>
+                </defs>
+                <line x1="140" y1="150" x2="310" y2="150" stroke="#f39c12" stroke-width="3" marker-end="url(#arrowhead)" class="heat-flow"/>
+
+                <!-- Temperature labels -->
+                <text x="90" y="35" text-anchor="middle" font-size="16" fill="#e74c3c" font-weight="600" id="hotTemp">1973 K</text>
+                <text x="370" y="35" text-anchor="middle" font-size="16" fill="#3498db" font-weight="600" id="coldTemp">473 K</text>
+            </svg>
+
+            <div class="formula">
+                Q = k × A × ΔT / thickness<br>
+                Heat Loss: <strong id="heatLossDisplay">3.0</strong> kW/m²
+            </div>
+
+            <p style="font-size: 0.9em; color: #555; margin-top: 20px;">Notice how thicker walls and lower thermal conductivity reduce heat loss. This is why furnaces use <strong>refractory materials</strong> with low k values.</p>
+        </div>
+
+        <h2>Radiation: The Invisible Heat</h2>
+
+        <p>At high temperatures, radiation becomes the dominant mode of heat transfer. Unlike conduction and convection, radiation doesn't need a medium—it travels through empty space as electromagnetic waves.</p>
+
+        <p>The power radiated by a hot surface follows the <span class="highlight">Stefan-Boltzmann law</span>:</p>
+
+        <div class="formula">
+            Q = ε × σ × (T⁴ - T₀⁴)<br><br>
+            where:<br>
+            ε = emissivity (0 to 1)<br>
+            σ = 5.67 × 10⁻⁸ W/m²·K⁴ (Stefan-Boltzmann constant)<br>
+            T = hot temperature (K)<br>
+            T₀ = surrounding temperature (K)
+        </div>
+
+        <p>Notice the <strong>fourth power</strong> dependence on temperature. This means that doubling the temperature increases radiative loss by a factor of 16!</p>
+
+        <div class="interactive-container">
+            <h3>Radiative Heat Loss</h3>
+
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Furnace Temperature</span>
+                    <span class="slider-value"><span id="furnaceTempValue">1973</span> K</span>
+                </div>
+                <input type="range" id="furnaceTempSlider" min="1000" max="3000" step="50" value="1973">
+            </div>
+
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Emissivity (ε)</span>
+                    <span class="slider-value"><span id="emissivityValue">0.8</span></span>
+                </div>
+                <input type="range" id="emissivitySlider" min="0.1" max="1.0" step="0.05" value="0.8">
+            </div>
+
+            <svg width="600" height="250" viewBox="0 0 600 250">
+                <defs>
+                    <radialGradient id="heatGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" style="stop-color:#ff0000;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#ff6b6b;stop-opacity:0" />
+                    </radialGradient>
+                </defs>
+
+                <!-- Hot surface -->
+                <circle cx="300" cy="125" r="60" fill="url(#heatGlow)" id="radiatingCircle"/>
+                <circle cx="300" cy="125" r="50" fill="#e74c3c" id="radiatingCore"/>
+
+                <!-- Radiation waves -->
+                <g id="radiationWaves">
+                    <circle cx="300" cy="125" r="80" fill="none" stroke="#ff6b6b" stroke-width="2" opacity="0.6" class="heat-flow"/>
+                    <circle cx="300" cy="125" r="110" fill="none" stroke="#ff6b6b" stroke-width="2" opacity="0.4" class="heat-flow"/>
+                    <circle cx="300" cy="125" r="140" fill="none" stroke="#ff6b6b" stroke-width="2" opacity="0.2" class="heat-flow"/>
+                </g>
+
+                <text x="300" y="200" text-anchor="middle" font-size="14" fill="#666">Radiative Power:</text>
+                <text x="300" y="220" text-anchor="middle" font-size="18" fill="#e74c3c" font-weight="600" id="radiativePower">436 kW/m²</text>
+            </svg>
+        </div>
+
+        <h2>Furnace Geometry Matters</h2>
+
+        <p>The shape and size of a furnace crucially affects heat loss. For a cylindrical furnace, the surface area through which heat escapes depends on the radius and height:</p>
+
+        <div class="interactive-container">
+            <h3>Interactive Furnace Geometry</h3>
+
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Furnace Radius</span>
+                    <span class="slider-value"><span id="radiusValue">0.5</span> m</span>
+                </div>
+                <input type="range" id="radiusSlider" min="0.2" max="2.0" step="0.1" value="0.5">
+            </div>
+
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Furnace Height</span>
+                    <span class="slider-value"><span id="heightValue">1.0</span> m</span>
+                </div>
+                <input type="range" id="heightSlider" min="0.4" max="4.0" step="0.1" value="1.0">
+            </div>
+
+            <svg width="600" height="400" viewBox="0 0 600 400">
+                <defs>
+                    <linearGradient id="furnaceGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#e74c3c;stop-opacity:0.8" />
+                        <stop offset="100%" style="stop-color:#c0392b;stop-opacity:0.9" />
+                    </linearGradient>
+                </defs>
+
+                <!-- Furnace cylinder -->
+                <ellipse cx="300" cy="280" id="bottomEllipse" rx="100" ry="30" fill="#95a5a6"/>
+                <rect x="200" y="130" id="furnaceBody" width="200" height="150" fill="url(#furnaceGradient)"/>
+                <ellipse cx="300" cy="130" id="topEllipse" rx="100" ry="30" fill="#e74c3c"/>
+
+                <!-- Dimension lines -->
+                <line x1="420" y1="130" x2="420" y2="280" stroke="#2c3e50" stroke-width="2"/>
+                <line x1="415" y1="130" x2="425" y2="130" stroke="#2c3e50" stroke-width="2"/>
+                <line x1="415" y1="280" x2="425" y2="280" stroke="#2c3e50" stroke-width="2"/>
+                <text x="440" y="210" font-size="14" fill="#2c3e50" id="heightLabel">h = 1.0 m</text>
+
+                <line x1="200" y1="320" x2="400" y2="320" stroke="#2c3e50" stroke-width="2"/>
+                <line x1="200" y1="315" x2="200" y2="325" stroke="#2c3e50" stroke-width="2"/>
+                <line x1="400" y1="315" x2="400" y2="325" stroke="#2c3e50" stroke-width="2"/>
+                <text x="300" y="345" text-anchor="middle" font-size="14" fill="#2c3e50" id="diameterLabel">d = 1.0 m</text>
+
+                <!-- Volume display -->
+                <text x="300" y="380" text-anchor="middle" font-size="14" fill="#666">Volume:</text>
+                <text x="300" y="395" text-anchor="middle" font-size="16" fill="#2c3e50" font-weight="600" id="volumeDisplay">0.785 m³</text>
+            </svg>
+
+            <div class="comparison-grid">
+                <div class="comparison-item">
+                    <h4>Top Area</h4>
+                    <div class="value" id="topArea">0.79</div>
+                    <div style="font-size: 0.8em; color: #666;">m²</div>
+                </div>
+                <div class="comparison-item">
+                    <h4>Side Area</h4>
+                    <div class="value" id="sideArea">3.14</div>
+                    <div style="font-size: 0.8em; color: #666;">m²</div>
+                </div>
+                <div class="comparison-item">
+                    <h4>Total Surface</h4>
+                    <div class="value" id="totalSurface">4.71</div>
+                    <div style="font-size: 0.8em; color: #666;">m²</div>
+                </div>
+            </div>
+
+            <p style="font-size: 0.9em; color: #555; margin-top: 20px;">For a given volume, taller narrower furnaces have less surface area, reducing heat loss. But they're harder to load and may have uneven heating.</p>
+        </div>
+
+        <h2>Heating Methods Compared</h2>
+
+        <p>Different heating methods have vastly different efficiencies. The overall efficiency of a furnace can be broken down into three components:</p>
+
+        <div class="formula">
+            η<sub>overall</sub> = η<sub>generation</sub> × η<sub>absorption</sub> × η<sub>furnace</sub><br><br>
+            • Generation: How efficiently electricity becomes heat<br>
+            • Absorption: How much heat enters the material<br>
+            • Furnace: What fraction reaches the reaction vs. escapes
+        </div>
+
+        <div class="interactive-container">
+            <h3>Compare Heating Methods</h3>
+
+            <div class="method-selector">
+                <button class="method-btn active" data-method="laser">Laser</button>
+                <button class="method-btn" data-method="resistive">Resistive-Radiative</button>
+                <button class="method-btn" data-method="arc">Electric Arc</button>
+                <button class="method-btn" data-method="induction">Induction</button>
+                <button class="method-btn" data-method="plasma">Plasma</button>
+            </div>
+
+            <div id="methodDescription" style="margin: 25px 0; padding: 20px; background: #f8f9fa; border-radius: 6px;">
+                <h4 style="margin-bottom: 10px; color: #2c3e50;">Laser Furnace</h4>
+                <p style="font-size: 0.9em; color: #555; margin: 0;">Concentrated light energy directly heats the material surface. High precision but significant radiative losses from the hot surface.</p>
+            </div>
+
+            <svg width="600" height="300" viewBox="0 0 600 300" id="methodDiagram">
+                <!-- This will be dynamically updated -->
+            </svg>
+
+            <div style="margin: 30px 0;">
+                <div style="margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span style="font-size: 0.9em; color: #666;">Generation Efficiency</span>
+                        <span style="font-size: 0.9em; font-weight: 600;" id="genEffValue">80%</span>
+                    </div>
+                    <div class="efficiency-bar">
+                        <div class="efficiency-fill" id="genEffBar" style="width: 80%;">80%</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span style="font-size: 0.9em; color: #666;">Absorption Efficiency</span>
+                        <span style="font-size: 0.9em; font-weight: 600;" id="absEffValue">89%</span>
+                    </div>
+                    <div class="efficiency-bar">
+                        <div class="efficiency-fill" id="absEffBar" style="width: 89%;">89%</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span style="font-size: 0.9em; color: #666;">Furnace Efficiency</span>
+                        <span style="font-size: 0.9em; font-weight: 600;" id="furnEffValue">85%</span>
+                    </div>
+                    <div class="efficiency-bar">
+                        <div class="efficiency-fill" id="furnEffBar" style="width: 85%;">85%</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px; padding: 20px; background: #e8f5e9; border-radius: 6px; text-align: center;">
+                    <div style="font-size: 0.9em; color: #2e7d32; margin-bottom: 5px;">Overall Efficiency</div>
+                    <div style="font-size: 2em; font-weight: 600; color: #1b5e20;" id="overallEff">60.5%</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>The Energy Balance</h2>
+
+        <p>Every furnace must balance energy input against losses. The minimum power required is set by the chemical reaction, but real furnaces need much more to compensate for heat escaping through walls and surfaces.</p>
+
+        <div class="interactive-container">
+            <h3>Power Flow Diagram</h3>
+
+            <svg width="600" height="350" viewBox="0 0 600 350">
+                <defs>
+                    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#3498db"/>
+                    </marker>
+                </defs>
+
+                <!-- Input power -->
+                <rect x="50" y="150" width="120" height="60" fill="#3498db" rx="8"/>
+                <text x="110" y="175" text-anchor="middle" font-size="14" fill="white" font-weight="600">Power Input</text>
+                <text x="110" y="195" text-anchor="middle" font-size="18" fill="white" font-weight="600" id="powerInput">100 kW</text>
+
+                <!-- Arrow to furnace -->
+                <line x1="170" y1="180" x2="230" y2="180" stroke="#3498db" stroke-width="3" marker-end="url(#arrow)"/>
+
+                <!-- Furnace -->
+                <rect x="230" y="100" width="140" height="160" fill="#e74c3c" rx="8"/>
+                <text x="300" y="130" text-anchor="middle" font-size="16" fill="white" font-weight="600">Furnace</text>
+
+                <!-- Useful heat -->
+                <line x1="370" y1="180" x2="430" y2="180" stroke="#27ae60" stroke-width="3" marker-end="url(#arrow)"/>
+                <rect x="430" y="150" width="120" height="60" fill="#27ae60" rx="8"/>
+                <text x="490" y="175" text-anchor="middle" font-size="14" fill="white" font-weight="600">Useful Heat</text>
+                <text x="490" y="195" text-anchor="middle" font-size="18" fill="white" font-weight="600" id="usefulHeat">60 kW</text>
+
+                <!-- Radiative loss -->
+                <line x1="300" y1="100" x2="300" y2="40" stroke="#f39c12" stroke-width="3" marker-end="url(#arrow)"/>
+                <text x="300" y="25" text-anchor="middle" font-size="12" fill="#f39c12" font-weight="600">Radiative Loss:</text>
+                <text x="300" y="15" text-anchor="middle" font-size="14" fill="#f39c12" font-weight="600" id="radLoss">25 kW</text>
+
+                <!-- Conductive loss -->
+                <line x1="300" y1="260" x2="300" y2="320" stroke="#e67e22" stroke-width="3" marker-end="url(#arrow)"/>
+                <text x="300" y="335" text-anchor="middle" font-size="12" fill="#e67e22" font-weight="600">Conductive Loss:</text>
+                <text x="300" y="345" text-anchor="middle" font-size="14" fill="#e67e22" font-weight="600" id="condLoss">15 kW</text>
+            </svg>
+
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Operating Temperature</span>
+                    <span class="slider-value"><span id="opTempValue">1973</span> K</span>
+                </div>
+                <input type="range" id="opTempSlider" min="1000" max="3000" step="100" value="1973">
+            </div>
+
+            <p style="font-size: 0.9em; color: #555; margin-top: 20px;">As temperature increases, both radiative and conductive losses grow. The radiative loss grows extremely rapidly due to the T⁴ relationship.</p>
+        </div>
+
+        <h2>Thermal Resistance in Series</h2>
+
+        <p>Real furnaces have multiple layers: refractory lining, insulation, maybe a copper cooling jacket. These layers act like electrical resistors in series—the total resistance is the sum:</p>
+
+        <div class="formula">
+            R<sub>total</sub> = R<sub>refractory</sub> + R<sub>insulation</sub> + R<sub>copper</sub><br><br>
+            For cylindrical geometry:<br>
+            R = ln(r<sub>outer</sub>/r<sub>inner</sub>) / (2πLk)
+        </div>
+
+        <div class="interactive-container">
+            <h3>Multi-Layer Furnace Wall</h3>
+
+            <svg width="600" height="300" viewBox="0 0 600 300">
+                <!-- Hot interior -->
+                <rect x="50" y="50" width="80" height="200" fill="#e74c3c"/>
+                <text x="90" y="270" text-anchor="middle" font-size="12" fill="#c0392b" font-weight="600">Hot<br/>Interior</text>
+
+                <!-- Refractory layer -->
+                <rect x="130" y="50" width="120" height="200" fill="#d4a574" id="refractoryLayer"/>
+                <text x="190" y="270" text-anchor="middle" font-size="12" fill="#8b6f47" font-weight="600">Refractory</text>
+                <text x="190" y="285" text-anchor="middle" font-size="10" fill="#8b6f47" id="refractoryK">k=1.0</text>
+
+                <!-- Insulation layer -->
+                <rect x="250" y="50" width="100" height="200" fill="#f9e79f" id="insulationLayer"/>
+                <text x="300" y="270" text-anchor="middle" font-size="12" fill="#7d6608" font-weight="600">Insulation</text>
+                <text x="300" y="285" text-anchor="middle" font-size="10" fill="#7d6608" id="insulationK">k=0.2</text>
+
+                <!-- Copper jacket -->
+                <rect x="350" y="50" width="80" height="200" fill="#cd7f32" id="copperLayer"/>
+                <text x="390" y="270" text-anchor="middle" font-size="12" fill="#8b4513" font-weight="600">Copper</text>
+                <text x="390" y="285" text-anchor="middle" font-size="10" fill="#8b4513" id="copperK">k=400</text>
+
+                <!-- Cold exterior -->
+                <rect x="430" y="50" width="80" height="200" fill="#3498db" opacity="0.6"/>
+                <text x="470" y="270" text-anchor="middle" font-size="12" fill="#2980b9" font-weight="600">Exterior</text>
+
+                <!-- Temperature gradient visualization -->
+                <line x1="90" y1="30" x2="470" y2="30" stroke="#e74c3c" stroke-width="8" id="tempGradientLine"/>
+                <text x="90" y="20" text-anchor="middle" font-size="12" fill="#e74c3c" font-weight="600">1973K</text>
+                <text x="470" y="20" text-anchor="middle" font-size="12" fill="#3498db" font-weight="600">473K</text>
+            </svg>
+
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Refractory Thickness</span>
+                    <span class="slider-value"><span id="refractThickValue">0.5</span> m</span>
+                </div>
+                <input type="range" id="refractThickSlider" min="0.1" max="1.0" step="0.1" value="0.5">
+            </div>
+
+            <div class="slider-container">
+                <div class="slider-label">
+                    <span>Insulation Thickness</span>
+                    <span class="slider-value"><span id="insulThickValue">0.1</span> m</span>
+                </div>
+                <input type="range" id="insulThickSlider" min="0.05" max="0.5" step="0.05" value="0.1">
+            </div>
+
+            <div class="comparison-grid">
+                <div class="comparison-item">
+                    <h4>Total Resistance</h4>
+                    <div class="value" id="totalResistance">2.5</div>
+                    <div style="font-size: 0.8em; color: #666;">K/W</div>
+                </div>
+                <div class="comparison-item">
+                    <h4>Heat Loss</h4>
+                    <div class="value" id="multiLayerLoss">600</div>
+                    <div style="font-size: 0.8em; color: #666;">W</div>
+                </div>
+            </div>
+        </div>
+
+        <h2>Practical Considerations</h2>
+
+        <p>Choosing a heating method involves trade-offs beyond just efficiency:</p>
+
+        <div class="interactive-container">
+            <div class="comparison-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                <div class="comparison-item">
+                    <h4>💡 Laser</h4>
+                    <p style="font-size: 0.85em; color: #666; margin: 10px 0;">Precise, clean, but expensive and high radiative losses</p>
+                </div>
+                <div class="comparison-item">
+                    <h4>🔥 Resistive</h4>
+                    <p style="font-size: 0.85em; color: #666; margin: 10px 0;">Simple, reliable, moderate efficiency, good control</p>
+                </div>
+                <div class="comparison-item">
+                    <h4>⚡ Arc</h4>
+                    <p style="font-size: 0.85em; color: #666; margin: 10px 0;">Very high temperatures, good efficiency, less precise</p>
+                </div>
+                <div class="comparison-item">
+                    <h4>🧲 Induction</h4>
+                    <p style="font-size: 0.85em; color: #666; margin: 10px 0;">Excellent for metals, very efficient, limited to conductors</p>
+                </div>
+                <div class="comparison-item">
+                    <h4>🌟 Plasma</h4>
+                    <p style="font-size: 0.85em; color: #666; margin: 10px 0;">Extreme temperatures, good for difficult materials</p>
+                </div>
+            </div>
+        </div>
+
+        <p style="margin-top: 60px; padding-top: 40px; border-top: 1px solid #ddd; color: #999; font-size: 0.85em; text-align: center;">
+            Interactive exploration of furnace heat transfer • Inspired by industrial furnace calculations
+        </p>
+    </div>
+
+    <script>
+        // Conduction calculator
+        const kSlider = document.getElementById('kSlider');
+        const thicknessSlider = document.getElementById('thicknessSlider');
+        const tempDiffSlider = document.getElementById('tempDiffSlider');
+        const kValue = document.getElementById('kValue');
+        const thicknessValue = document.getElementById('thicknessValue');
+        const tempDiffValue = document.getElementById('tempDiffValue');
+        const heatLossDisplay = document.getElementById('heatLossDisplay');
+        const wallRect = document.getElementById('wallRect');
+
+        function updateConduction() {
+            const k = parseFloat(kSlider.value);
+            const thickness = parseFloat(thicknessSlider.value);
+            const tempDiff = parseFloat(tempDiffSlider.value);
+
+            kValue.textContent = k.toFixed(1);
+            thicknessValue.textContent = thickness.toFixed(1);
+            tempDiffValue.textContent = tempDiff.toFixed(0);
+
+            const heatLoss = (k * tempDiff / thickness).toFixed(2);
+            heatLossDisplay.textContent = heatLoss;
+
+            // Update visualization
+            const wallWidth = 100 + thickness * 100;
+            wallRect.setAttribute('width', wallWidth);
+            wallRect.setAttribute('x', 130);
+
+            const hotTemp = 473 + tempDiff;
+            document.getElementById('hotTemp').textContent = hotTemp + ' K';
+        }
+
+        kSlider.addEventListener('input', updateConduction);
+        thicknessSlider.addEventListener('input', updateConduction);
+        tempDiffSlider.addEventListener('input', updateConduction);
+
+        // Radiation calculator
+        const furnaceTempSlider = document.getElementById('furnaceTempSlider');
+        const emissivitySlider = document.getElementById('emissivitySlider');
+        const furnaceTempValue = document.getElementById('furnaceTempValue');
+        const emissivityValue = document.getElementById('emissivityValue');
+        const radiativePower = document.getElementById('radiativePower');
+        const radiatingCore = document.getElementById('radiatingCore');
+
+        const STEFAN_BOLTZMANN = 5.67e-8;
+        const T_SURROUNDING = 473;
+
+        function updateRadiation() {
+            const T = parseFloat(furnaceTempSlider.value);
+            const emissivity = parseFloat(emissivitySlider.value);
+
+            furnaceTempValue.textContent = T.toFixed(0);
+            emissivityValue.textContent = emissivity.toFixed(2);
+
+            const power = emissivity * STEFAN_BOLTZMANN * (Math.pow(T, 4) - Math.pow(T_SURROUNDING, 4)) / 1000;
+            radiativePower.textContent = power.toFixed(0) + ' kW/m²';
+
+            // Update color based on temperature
+            const hue = Math.max(0, 60 - (T - 1000) / 20);
+            radiatingCore.style.fill = `hsl(${hue}, 80%, 50%)`;
+        }
+
+        furnaceTempSlider.addEventListener('input', updateRadiation);
+        emissivitySlider.addEventListener('input', updateRadiation);
+
+        // Geometry calculator
+        const radiusSlider = document.getElementById('radiusSlider');
+        const heightSlider = document.getElementById('heightSlider');
+        const radiusValue = document.getElementById('radiusValue');
+        const heightValue = document.getElementById('heightValue');
+        const volumeDisplay = document.getElementById('volumeDisplay');
+        const topArea = document.getElementById('topArea');
+        const sideArea = document.getElementById('sideArea');
+        const totalSurface = document.getElementById('totalSurface');
+
+        function updateGeometry() {
+            const r = parseFloat(radiusSlider.value);
+            const h = parseFloat(heightSlider.value);
+
+            radiusValue.textContent = r.toFixed(1);
+            heightValue.textContent = h.toFixed(1);
+
+            const volume = Math.PI * r * r * h;
+            volumeDisplay.textContent = volume.toFixed(3) + ' m³';
+
+            const aTop = Math.PI * r * r;
+            const aSide = 2 * Math.PI * r * h;
+            const aTotal = 2 * aTop + aSide;
+
+            topArea.textContent = aTop.toFixed(2);
+            sideArea.textContent = aSide.toFixed(2);
+            totalSurface.textContent = aTotal.toFixed(2);
+
+            // Update SVG
+            const scale = 100 / r;
+            const rx = scale * r;
+            const height_scaled = scale * h;
+
+            document.getElementById('bottomEllipse').setAttribute('rx', rx);
+            document.getElementById('topEllipse').setAttribute('rx', rx);
+            document.getElementById('furnaceBody').setAttribute('x', 300 - rx);
+            document.getElementById('furnaceBody').setAttribute('width', 2 * rx);
+            document.getElementById('furnaceBody').setAttribute('height', height_scaled);
+            document.getElementById('topEllipse').setAttribute('cy', 280 - height_scaled);
+            document.getElementById('bottomEllipse').setAttribute('cy', 280);
+
+            document.getElementById('heightLabel').textContent = `h = ${h.toFixed(1)} m`;
+            document.getElementById('diameterLabel').textContent = `d = ${(2*r).toFixed(1)} m`;
+        }
+
+        radiusSlider.addEventListener('input', updateGeometry);
+        heightSlider.addEventListener('input', updateGeometry);
+
+        // Heating method comparison
+        const methodButtons = document.querySelectorAll('.method-btn');
+        const methodDescriptions = {
+            laser: {
+                title: 'Laser Furnace',
+                description: 'Concentrated light energy directly heats the material surface. High precision but significant radiative losses from the hot surface.',
+                genEff: 80,
+                absEff: 89,
+                furnEff: 85
+            },
+            resistive: {
+                title: 'Resistive-Radiative Furnace',
+                description: 'Electric heating elements radiate heat to the material. Very reliable with good efficiency. The heater runs hotter than the material.',
+                genEff: 99,
+                absEff: 80,
+                furnEff: 82
+            },
+            arc: {
+                title: 'Electric Arc Furnace',
+                description: 'High-voltage arc creates extreme temperatures. Excellent for melting metals. Good efficiency but less precise control.',
+                genEff: 94,
+                absEff: 99,
+                furnEff: 88
+            },
+            induction: {
+                title: 'Induction Furnace',
+                description: 'Electromagnetic fields induce currents in conductive materials. Excellent efficiency for metals, but only works with conductors.',
+                genEff: 90,
+                absEff: 93,
+                furnEff: 90
+            },
+            plasma: {
+                title: 'Plasma Furnace',
+                description: 'Ionized gas at extreme temperatures. Can reach the highest temperatures, good for difficult-to-melt materials. High gas losses.',
+                genEff: 70,
+                absEff: 75,
+                furnEff: 75
+            }
+        };
+
+        function updateMethodDisplay(method) {
+            const data = methodDescriptions[method];
+            document.getElementById('methodDescription').innerHTML = `
+                <h4 style="margin-bottom: 10px; color: #2c3e50;">${data.title}</h4>
+                <p style="font-size: 0.9em; color: #555; margin: 0;">${data.description}</p>
+            `;
+
+            document.getElementById('genEffValue').textContent = data.genEff + '%';
+            document.getElementById('absEffValue').textContent = data.absEff + '%';
+            document.getElementById('furnEffValue').textContent = data.furnEff + '%';
+
+            document.getElementById('genEffBar').style.width = data.genEff + '%';
+            document.getElementById('absEffBar').style.width = data.absEff + '%';
+            document.getElementById('furnEffBar').style.width = data.furnEff + '%';
+
+            document.getElementById('genEffBar').textContent = data.genEff + '%';
+            document.getElementById('absEffBar').textContent = data.absEff + '%';
+            document.getElementById('furnEffBar').textContent = data.furnEff + '%';
+
+            const overall = ((data.genEff / 100) * (data.absEff / 100) * (data.furnEff / 100) * 100).toFixed(1);
+            document.getElementById('overallEff').textContent = overall + '%';
+        }
+
+        methodButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                methodButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                updateMethodDisplay(button.dataset.method);
+            });
+        });
+
+        // Power flow diagram
+        const opTempSlider = document.getElementById('opTempSlider');
+        const opTempValue = document.getElementById('opTempValue');
+
+        function updatePowerFlow() {
+            const T = parseFloat(opTempSlider.value);
+            opTempValue.textContent = T.toFixed(0);
+
+            const minPower = 60; // kW base
+
+            // Radiative loss increases with T^4
+            const radLoss = 0.8 * STEFAN_BOLTZMANN * (Math.pow(T, 4) - Math.pow(T_SURROUNDING, 4)) * 0.5 / 1000;
+
+            // Conductive loss linear with T
+            const condLoss = (T - T_SURROUNDING) / 100;
+
+            const totalPower = minPower + radLoss + condLoss;
+
+            document.getElementById('powerInput').textContent = totalPower.toFixed(0) + ' kW';
+            document.getElementById('usefulHeat').textContent = minPower.toFixed(0) + ' kW';
+            document.getElementById('radLoss').textContent = radLoss.toFixed(1) + ' kW';
+            document.getElementById('condLoss').textContent = condLoss.toFixed(1) + ' kW';
+        }
+
+        opTempSlider.addEventListener('input', updatePowerFlow);
+
+        // Multi-layer wall calculator
+        const refractThickSlider = document.getElementById('refractThickSlider');
+        const insulThickSlider = document.getElementById('insulThickSlider');
+        const refractThickValue = document.getElementById('refractThickValue');
+        const insulThickValue = document.getElementById('insulThickValue');
+
+        function updateMultiLayer() {
+            const refractThick = parseFloat(refractThickSlider.value);
+            const insulThick = parseFloat(insulThickSlider.value);
+
+            refractThickValue.textContent = refractThick.toFixed(1);
+            insulThickValue.textContent = insulThick.toFixed(2);
+
+            const k_refract = 1.0;
+            const k_insul = 0.2;
+            const k_copper = 400;
+            const copperThick = 0.05;
+
+            const R_refract = refractThick / k_refract;
+            const R_insul = insulThick / k_insul;
+            const R_copper = copperThick / k_copper;
+
+            const R_total = R_refract + R_insul + R_copper;
+            const heatLoss = (1973 - 473) / R_total;
+
+            document.getElementById('totalResistance').textContent = R_total.toFixed(2);
+            document.getElementById('multiLayerLoss').textContent = heatLoss.toFixed(0);
+
+            // Update SVG layer widths
+            const refractWidth = 60 + refractThick * 60;
+            const insulWidth = 50 + insulThick * 50;
+
+            document.getElementById('refractoryLayer').setAttribute('width', refractWidth);
+            document.getElementById('insulationLayer').setAttribute('x', 130 + refractWidth);
+            document.getElementById('insulationLayer').setAttribute('width', insulWidth);
+            document.getElementById('copperLayer').setAttribute('x', 130 + refractWidth + insulWidth);
+        }
+
+        refractThickSlider.addEventListener('input', updateMultiLayer);
+        insulThickSlider.addEventListener('input', updateMultiLayer);
+
+        // Initialize all
+        updateConduction();
+        updateRadiation();
+        updateGeometry();
+        updateMethodDisplay('laser');
+        updatePowerFlow();
+        updateMultiLayer();
+    </script>
+</body>
+</html>
